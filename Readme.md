@@ -54,3 +54,6 @@ An extension can't turn these settings on by itself.
 
 ## Grammar
 `extension.toml` pins `tree-sitter-jai` to a commit. When the grammar changes, push it and update `rev`. To try a local grammar use `repository = "file:///absolute/path/to/tree-sitter-jai"` with a commit of that repo.
+
+## TODO
+- [ ] When jails binary can be download, update the code to auto download executable so this Jails setup is not needed.

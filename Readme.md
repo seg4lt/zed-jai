@@ -1,30 +1,59 @@
-# Zed Jai
+# Jai (Jails) for Zed
+Zed extension for Jai with tree-sitter highlighting ([tree-sitter-jai](https://github.com/SogoCZE/tree-sitter-jai)) and the [Jails](../../readme.md) language server. It also adds outline and vim text objects.
 
-Jai extension for Jai. For LSP support (Jails) see description on repository. 
+## Install
+1. Build the language server (`jai build.jai - -release` in the repository root) and put `bin/` on your `PATH` or point Zed to it (see below).
+2. In Zed run `zed: extensions`, choose **Install Dev Extension** and select this folder. Zed needs Rust (`rustup`) to compile the extension.
 
-## Install on Zed (as dev extension)
-> [!Note]
-> You might need rust on your path, as zed extension is rust project and creates a wasm binary from the code.
+## Settings
+```json
+{
+  "lsp": {
+    "jails": {
+      "binary": {
+        "path": "/path/to/Jails/bin/jails",
+        "arguments": ["-log_file", "/tmp/jails.log"]
+      },
+      "initialization_options": {
+        "jai_path": "/path/to/jai"
+      }
+    }
+  }
+}
+```
 
-1. Go to extension page
-2. Click on "Install as Dev Extension"
-3. Select the folder where you cloned this repository
+`initialization_options` and `settings` accept the same keys as `jails.json` (see the [main readme](../../readme.md#config-file)). A `jails.json` in the project root works as well.
 
+## Outline
+Buffer symbols, the outline panel and breadcrumbs are made by tree-sitter (`languages/jai/outline.scm`). It does not see the members inside of an `#if`. To get them from the language server instead:
 
-## Jails support
+```json
+{
+  "languages": {
+    "Jai": {
+      "document_symbols": "on"
+    }
+  }
+}
+```
 
-For LSP support this extension uses [Jails](https://github.com/SogoCZE/Jails). Make sure you have cloned the repository and have a jails executable on your PATH.
+## Folding
+Zed folds by indentation by default. To also fold `#scope_file`, `#scope_module` and `#scope_export` sections, imports and comments, turn on folding from the language server:
 
-Simplified instruction:
+```json
+{
+  "languages": {
+    "Jai": {
+      "document_folding_ranges": "on"
+    }
+  }
+}
+```
 
-1. Clone the repository [Jails](https://github.com/SogoCZE/Jails)
-2. Run `jai build.jai - -release`
-3. Make sure your `<Jails_Path>/bin` is on your PATH.
+An extension can't turn these settings on by itself.
 
-> [!Note]
-> Please checkout [Jails](https://github.com/SogoCZE/Jails) documentation for more details and latest instructions on how to install / build the project.
+## Grammar
+`extension.toml` pins `tree-sitter-jai` to a commit. When the grammar changes, push it and update `rev`. To try a local grammar use `repository = "file:///absolute/path/to/tree-sitter-jai"` with a commit of that repo.
 
 ## TODO
 - [ ] When jails binary can be download, update the code to auto download executable so this Jails setup is not needed.
-
-

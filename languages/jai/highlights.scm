@@ -1,265 +1,148 @@
-; Includes
+(comment) @comment
+(block_comment) @comment
+(note) @attribute
 
-[
-  (import)
-  (load)
-] @preproc
+(number) @number
+(boolean) @boolean
+(null) @constant.builtin
+(uninitialized) @constant.builtin
 
+(string_literal) @string
+(escape_sequence) @string.escape
+(here_string) @string
+(here_string_delimiter) @string.special
+(char_literal (string_literal) @string.special)
 
-; Keywords
-[
-  ; from modules/Jai_Lexer
-  "if"
-  "xx"
+(declaration
+  name: (identifier) @function
+  value: (value_list (procedure)))
 
-  "ifx"
-  "for"
+(declaration
+  name: (identifier) @function
+  value: (value_list (inline_expression (procedure))))
 
-  "then"
-  "else"
-  "null"
-  "case"
-  "enum"
-  "true"
-  "cast"
+(declaration
+  name: (operator_name) @function)
 
-  "while"
-  "break"
-  "using"
-  "defer"
-  "false"
-  "union"
+(call_expression
+  function: (identifier) @function)
 
-  "return"
-  "struct"
-  "inline"
-  "remove"
+(call_expression
+  function: (member_expression
+    member: (identifier) @function))
 
-  ; "size_of"
-  "type_of"
-  ; "code_of"
-  ; "context"
+(lambda_expression
+  parameters: (identifier) @variable.parameter)
 
-  "continue"
-  "operator"
+(declaration
+  name: (identifier) @type
+  value: (value_list (struct_type)))
 
-  ; "type_info"
-  "no_inline"
-  "interface"
+(declaration
+  name: (identifier) @type
+  value: (value_list (enum_type)))
 
-  "enum_flags"
+(declaration
+  name: (identifier) @type
+  value: (value_list (type_directive)))
 
-  ; "is_constant"
+(declaration type: (identifier) @type)
+(parameter type: (identifier) @type)
+(named_return type: (identifier) @type)
+(pointer_type (identifier) @type)
+(array_type element: (identifier) @type)
+(member_type (identifier) @type)
+(parameterized_type (identifier) @type)
+(polymorphic_type name: (identifier) @type)
+(polymorphic_type constraint: (identifier) @type)
+(cast_expression type: (identifier) @type)
+(postfix_cast type: (identifier) @type)
+(struct_literal type: (identifier) @type)
+(array_literal type: (identifier) @type)
+(enum_type backing_type: (identifier) @type)
+(struct_type tag_type: (identifier) @type)
+(type_directive (identifier) @type)
+(context_type) @type
 
-  "push_context"
+((identifier) @type.builtin
+  (#any-of? @type.builtin
+    "int" "s8" "s16" "s32" "s64" "u8" "u16" "u32" "u64"
+    "float" "float32" "float64" "bool" "string" "void"
+    "Any" "Type" "Code" "Scope"))
 
-  ; "initializer_of"
-] @keyword
+((identifier) @constant
+  (#match? @constant "^[A-Z][A-Z0-9_]+$"))
 
-[
-  "return"
-] @keyword
+(unary_dot member: (identifier) @constant)
 
-[
-  "if"
-  "else"
-  "case"
-  "break"
-] @keyword
+(enum_body
+  (declaration name: (identifier) @constant))
 
-((if_expression
-  [
-    "then"
-    "ifx"
-    "else"
-  ] @keyword)
-  (#set! "priority" 105))
+(enum_body
+  (expression_statement (identifier) @constant))
 
-; Repeats
+(member_expression member: (identifier) @property)
+(named_argument name: (identifier) @property)
+(named_literal_field name: (identifier) @property)
+(named_value name: (identifier) @property)
+(named_return name: (identifier) @variable.parameter)
+(parameter name: (identifier) @variable.parameter)
 
-[
-  "for"
-  "while"
-  "continue"
-] @keyword
-
-; Variables
-
-; (identifier) @variable
-name: (identifier) @variable
-argument: (identifier) @variable
-named_argument: (identifier) @hint
-(member_expression (identifier) @variable)
-(parenthesized_expression (identifier) @variable)
+(backtick_identifier) @variable.special
 
 ((identifier) @variable.special
-  (#any-of? @variable.special "context"))
+  (#any-of? @variable.special "it" "it_index" "context" "temp"))
 
-; Namespaces
+(modifier name: (identifier) @keyword.modifier)
 
-(import (identifier) @constant)
-
-; Parameters
-
-(parameter (identifier) @variable ":" "="? (identifier)? @constant)
-
-; (call_expression argument: (identifier) @parameter "=")
-
-; Functions
-
-; (procedure_declaration (identifier) @function (procedure (block)))
-(procedure_declaration (identifier) @function (block))
-
-(call_expression function: (identifier) @function)
-
-; Types
-
-type: (types) @type
-type: (identifier) @type
-((types) @type)
-
-modifier: (identifier) @keyword
-keyword: (identifier) @keyword
-
-((types (identifier) @type)
-  (#any-of? @type
-    "bool" "int" "string"
-    "s8" "s16" "s32" "s64"
-    "u8" "u16" "u32" "u64"
-    "Type" "Any"))
-
-(struct_declaration (identifier) @type ":" ":")
-
-(enum_declaration (identifier) @type ":" ":")
-
-; (const_declaration (identifier) @type ":" ":" [(array_type) (pointer_type)])
-
-; ; I don't like this
-; ((identifier) @type
-;   (#lua-match? @type "^[A-Z][a-zA-Z0-9]*$")
-;   (#not-has-parent? @type parameter procedure_declaration call_expression))
-
-; Fields
-
-(member_expression "." (identifier) @property)
-
-(member_expression . "." (identifier) @property)
-
-; Constants ( Assuming ALL CAPS are constants )
-((identifier) @constant
- (#match? @constant "^[A-Z][A-Z0-9_]*$"))
-
-(assignment_statement (identifier) @property "="?)
-(update_statement (identifier) @variable)
-
-(enum_declaration
-      name: (identifier) @type
-      (enum_field  (identifier) @constant))
-
-; Literals
-
-(integer) @number
-(float) @number
-(string) @string
-
-;(character) @character
-
-(string_contents (escape_sequence) @string.escape)
-
-(boolean) @boolean
+(break_statement label: (identifier) @label)
+(continue_statement label: (identifier) @label)
 
 [
-  (uninitialized)
-  (null)
-] @constant
-
-; Operators
-[
-"`"
-"*" 
-] @punctuation.special
-
-[
-  ":"
-  "="
-  "+"
-  "-"
-  "/"
-  "%"
-  ">"
-  ">="
-  "<"
-  "<="
-  "=="
-  "!="
-  "|"
-  "~"
-  "&"
-  "&~"
-  "<<"
-  ">>"
-  "<<<"
-  ">>>"
-  "||"
-  "&&"
-  "!"
-  ".."
-  "+="
-  "-="
-  "*="
-  "/="
-  "%="
-  "&="
-  "|="
-  "^="
-  "<<="
-  ">>="
-  "<<<="
-  ">>>="
-  "||="
-  "&&="
-] @operator
-
-; Hack for now to get these directive highlighted
-[
-    "#char"
+  "if" "then" "else" "case"
+  "for" "while" "break" "continue" "remove"
+  "return" "defer" "using"
+  "struct" "union" "enum" "enum_flags"
+  "cast" "xx" "ifx" "inline" "no_inline"
+  "operator" "push_context" "interface"
+  "`return" "`defer" "`push_context"
 ] @keyword
 
-; Punctuation
+[
+  "#if" "#assert" "#through" "#complete"
+  "#import" "#load" "#run" "#insert" "#insert_internal"
+  "#char" "#string" "#code"
+  "#scope_file" "#scope_module" "#scope_export"
+  "#scope_current" "#scope_caller" "#scope_ident" "#scope_arguments" "#scope_returns"
+  "#scope_constants" "#scope_body" "#scope_parent" "#scope_make" "#scope_bind"
+  "#module_parameters" "#add_context" "#placeholder" "#poke_name"
+  "#program_export" "#no_reset" "#bytes" "#asm"
+  "#type" "#bake_arguments" "#bake_constants" "#library" "#system_library"
+  "#foreign" "#elsewhere" "#deprecated" "#intrinsic" "#modify"
+  "#expand" "#c_call" "#no_context" "#no_debug" "#no_abc" "#no_aoc"
+  "#no_alias" "#no_call" "#symmetric" "#compiler" "#compile_time"
+  "#entry_point" "#dump" "#cpp_method" "#cpp_return_type_is_non_pod"
+  "#type_info_none" "#type_info_procedures_are_void_pointers"
+  "#type_info_no_size_complaint" "#no_padding"
+  "#align" "#overlay" "#specified" "#discard" "#as" "#must" "#ifx"
+  "#caller_location" "#caller_code" "#filepath" "#file" "#line"
+  "#this" "#command_line_arguments" "#location" "#exists"
+  "#procedure_of_call" "#procedure_name"
+] @keyword.directive
 
-[ "{" "}" ] @punctuation.bracket
-
-[ "(" ")" ] @punctuation.bracket
-
-[ "[" "]" ] @punctuation.bracket
+(asm_body) @embedded
 
 [
-  "->"
-  "."
-  ","
-  ":"
-  ";"
-] @punctuation.delimiter
+  "+" "-" "*" "/" "%"
+  "==" "!=" "<" "<=" ">" ">="
+  "&&" "||" "!"
+  "&" "|" "^" "~"
+  "<<" ">>" "<<<" ">>>"
+  "=" "+=" "-=" "*=" "/=" "%="
+  "&=" "|=" "^=" "<<=" ">>=" "<<<=" ">>>=" "&&=" "||="
+  ".." "=>" "->" "$" "$$"
+] @operator
 
-; Comments
+["{" "}" "(" ")" "[" "]"] @punctuation.bracket
 
-[
-  (comment)
-  (block_comment)
-] @comment
-
-; Errors
-
-(ERROR) @text.literal
-
-(block_comment) @comment
-(comment) @comment
-
-directive: ("#") @keyword ; #if
-type: ("type_of") @type
-
-(compiler_directive) @keyword
-(heredoc_start) @punctuation.delimiter
-(heredoc_end) @punctuation.delimiter
-(heredoc_body) @string
-(note) @string
+["," ";" ":" "::" ":=" "." ",,"] @punctuation.delimiter

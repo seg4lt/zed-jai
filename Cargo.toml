@@ -1,11 +1,11 @@
 [package]
 name = "jai"
-version = "0.0.1"
+version = "0.2.0"
 edition = "2024"
 
 [lib]
-path = "src/jai.rs"
 crate-type = ["cdylib"]
+path = "src/jai.rs"
 
 [dependencies]
-zed_extension_api = "0.1.0"
+zed_extension_api = "0.7.0"

@@ -1,15 +1,18 @@
 id = "jai"
 name = "Jai"
-version = "0.1.4"
+version = "0.2.0"
 schema_version = 1
-authors = ["Aman Tuladhar", "Chip Collier"]
-description = "Jai language support. For LSP support see repository docs."
+authors = ["Aman Tuladhar", "Chip Collier", "Patrik Smělý"]
+description = "Jai (Jails) language support."
 repository = "https://github.com/seg4lt/zed-jai"
 
 [language_servers.jails]
-name = "jails"
-language = "Jai"
+name = "Jails"
+languages = ["Jai"]
+
+[language_servers.jails.language_ids]
+"Jai" = "jai"
 
 [grammars.jai]
-repository = "https://github.com/constantitus/tree-sitter-jai"
-commit = "082bcdb9e33c2c466e2979cabd4b9c0d79e59ea6"
+repository = "https://github.com/SogoCZE/tree-sitter-jai"
+rev = "a063629e2a21c164579f0e155893adb499c06b28"
